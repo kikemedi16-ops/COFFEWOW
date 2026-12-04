@@ -1,0 +1,14 @@
+{
+  "name": "coffeewow-registro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ficha de vinculación de socios Coffee WOW con panel de administración",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "hash": "node scripts/hash-password.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,21 @@
+# Alternativa: solo la app, publicada en el puerto 3000 del servidor.
+# Úsala si tu VPS ya tiene un proxy (Traefik, Nginx Proxy Manager, etc.) ocupando 80/443
+# y ese proxy se encarga del dominio y del HTTPS.
+#   docker compose -f docker-compose.sin-caddy.yml up -d --build
+services:
+  app:
+    build: .
+    container_name: coffeewow-registro
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Falta ADMIN_PASSWORD_HASH en .env}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+    volumes:
+      - registros:/app/data
+    ports:
+      - "3000:3000"
+
+volumes:
+  registros:

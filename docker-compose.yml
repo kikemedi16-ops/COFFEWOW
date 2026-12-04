@@ -1,0 +1,37 @@
+# Despliegue completo: la app + Caddy (HTTPS automático con Let's Encrypt).
+# Requiere un archivo .env junto a este (ver .env.example) y los puertos 80/443 libres.
+services:
+  app:
+    build: .
+    container_name: coffeewow-registro
+    restart: unless-stopped
+    environment:
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:?Falta ADMIN_PASSWORD_HASH en .env}
+      SESSION_HOURS: ${SESSION_HOURS:-8}
+      COOKIE_SECURE: "true"
+      TRUST_PROXY: "true"
+    volumes:
+      - registros:/app/data
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: coffeewow-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Falta DOMAIN en .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  registros:
+  caddy_data:
+  caddy_config:

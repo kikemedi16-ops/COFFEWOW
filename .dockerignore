@@ -1,0 +1,11 @@
+.env
+.env.*
+data/
+node_modules/
+.git/
+.gitignore
+README.md
+*.md
+docker-compose*.yml
+Caddyfile
+.DS_Store
