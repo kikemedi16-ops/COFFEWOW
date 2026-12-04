@@ -55,7 +55,7 @@ Ficha en 6 pasos, con barra de progreso:
 |---|---|
 | 1 · Datos | Nombre, tipo y número de documento, nacimiento, celular, correo, ciudad, dirección |
 | 2 · Banco | Titular, documento del titular, banco, tipo de cuenta, número de cuenta y su confirmación |
-| 3 · Soporte | Certificación bancaria: PDF, JPG o PNG de hasta 10 MB, con arrastrar y soltar |
+| 3 · Soporte | Certificación bancaria: **solo PDF, PNG, JPG o JPEG** de hasta 10 MB, con arrastrar y soltar. Cualquier otro tipo se rechaza en el formulario y en el servidor |
 | 4 · Socio | A) Nivel de membresía Club WOW · B) Unidades WOW (1 a 5) · fecha de vinculación · asesor |
 | 5 · Notas | Observaciones libres (hasta 1.200 caracteres) |
 | 6 · Firma | Autorización de datos (Ley 1581 de 2012) y declaración de veracidad |
@@ -66,10 +66,11 @@ Ficha en 6 pasos, con barra de progreso:
 ### Para el staff (administración)
 - Un **candado discreto arriba a la izquierda** del encabezado abre el acceso de administración.
 - Con la contraseña correcta, el formulario se oculta y aparece el **dashboard de registros**:
-  - indicadores: total de registros, registros de hoy, unidades WOW, membresía más común y último registro;
+  - indicadores: total de registros, registros de hoy, unidades WOW, desglose de los 4 tipos de membresía (conteo, % y barra; tocar un tipo filtra la tabla) y último registro;
   - búsqueda (nombre, documento, correo, celular, asesor) y filtro por membresía;
   - tabla: Fecha · Socio · Contacto · Banco y cuenta · Membresía · Unidades · Certificación · Observaciones;
-  - ficha completa de cada socio (clic en la fila) y apertura de su certificación;
+  - ficha completa de cada socio (clic en la fila), apertura de su certificación y botón **Descargar PDF**: genera en el navegador la ficha con el mismo formato y agrega la certificación como foto en un anexo (PNG/JPG directo; si es PDF, sus primeras 3 páginas se convierten en imagen con pdf.js);
+  - **Eliminar registro**: ícono de papelera en cada fila y botón en la ficha. Pide confirmación y borra de forma definitiva los datos y la certificación (el servidor deja constancia en el log: `[eliminado] id`);
   - **Descargar CSV** (separado por `;`, con BOM, abre directo en Excel);
   - "Ver formulario" y "Cerrar sesión".
 - La página pública no contiene datos ni la contraseña: todo llega del servidor después de validar la sesión.
@@ -98,7 +99,7 @@ Ficha en 6 pasos, con barra de progreso:
                     └─────────────────────────────┘
 ```
 
-- **Frontend:** un solo archivo HTML con CSS y JavaScript embebidos (`public/index.html`). No hay framework ni paso de build.
+- **Frontend:** un solo archivo HTML con CSS y JavaScript embebidos (`public/index.html`). No hay framework ni paso de build. Única librería: **pdf.js 6.5.438** (Mozilla, Apache-2.0) en `public/vendor/pdfjs/`, servida por la propia app; solo la carga el panel para convertir certificaciones PDF en imagen dentro de la ficha PDF.
 - **Backend:** `server.js` usa solo módulos nativos de Node (`http`, `fs`, `crypto`). No hay `npm install`.
 - **Persistencia:** archivos en disco, a propósito (el negocio pidió no montar una base de datos).
   Es suficiente para cientos o pocos miles de registros.
@@ -108,7 +109,7 @@ Ficha en 6 pasos, con barra de progreso:
 ### Flujo de un registro
 1. El navegador valida los campos y convierte la certificación a base64.
 2. `POST /api/registro` envía un JSON con los datos y el archivo.
-3. El servidor vuelve a validar todo (listas cerradas, formatos, 1 a 5 unidades) y verifica que el archivo sea realmente PDF, PNG o JPG mirando sus primeros bytes.
+3. El servidor vuelve a validar todo (listas cerradas, formatos, 1 a 5 unidades) y verifica que el archivo sea realmente PDF, PNG o JPG/JPEG mirando sus primeros bytes, y que la extensión del nombre coincida con ese contenido.
 4. Guarda el archivo en `data/certificaciones/<id>.<ext>` y agrega una línea a `data/registros.jsonl`.
 5. Responde `201` y el navegador muestra la pantalla de bienvenida.
 
@@ -123,7 +124,8 @@ Ficha en 6 pasos, con barra de progreso:
 ```
 coffeewow-registro/
 ├── public/
-│   └── index.html               Formulario + candado + dashboard (todo en una página)
+│   ├── index.html               Formulario + candado + dashboard (todo en una página)
+│   └── vendor/pdfjs/            pdf.js (Mozilla): convierte certificaciones PDF en imagen para la ficha PDF
 ├── scripts/
 │   └── hash-password.js         Genera el hash para ADMIN_PASSWORD_HASH
 ├── server.js                    Servidor HTTP + API + almacenamiento
@@ -171,12 +173,14 @@ Ejemplo de una línea de `registros.jsonl` (datos ficticios):
 | Método | Ruta | Acceso | Descripción |
 |---|---|---|---|
 | GET | `/` | público | Formulario (`public/index.html`) |
+| GET | `/vendor/pdfjs/pdf.min.mjs`, `/vendor/pdfjs/pdf.worker.min.mjs` | público | pdf.js (solo estos dos archivos). Lo usa el panel al descargar la ficha |
 | GET | `/api/salud` | público | `{"ok":true}`. Lo usa el healthcheck de Docker |
 | POST | `/api/registro` | público | Guarda un registro. `201` si queda guardado · `422` con `campos` inválidos · `429` si hay demasiados envíos |
 | POST | `/api/admin/login` | público | `{"password":"..."}` → cookie de sesión · `401` si es incorrecta · `429` tras 5 fallos |
 | POST | `/api/admin/logout` | sesión | Cierra la sesión |
 | GET | `/api/admin/registros` | sesión | Lista de todos los registros (JSON) |
 | GET | `/api/admin/cert/:id` | sesión | Archivo de la certificación |
+| DELETE | `/api/admin/registros/:id` | sesión | Elimina el registro y su certificación (definitivo) · `404` si no existe |
 
 Cualquier otra ruta responde `404`: el servidor no expone `server.js`, `.env` ni `data/`.
 
@@ -188,7 +192,7 @@ Cualquier otra ruta responde `404`: el servidor no expone `server.js`, `.env` ni
   (configurable) o al cerrar sesión.
 - **Fuerza bruta:** 5 intentos fallidos de acceso cada 15 minutos por IP; 20 registros por hora por IP.
 - **Validación en servidor:** todos los campos, listas cerradas (documento, banco, tipo de cuenta, membresía) y unidades de 1 a 5.
-- **Archivos:** se verifica el tipo real por contenido (PDF, PNG o JPG), máximo 10 MB, con nombre interno generado
+- **Archivos:** solo `.pdf`, `.png`, `.jpg` o `.jpeg`; se verifica el tipo real por contenido y que coincida con la extensión, máximo 10 MB, con nombre interno generado
   por el servidor (sin riesgo de salir de la carpeta).
 - **Antispam:** campo trampa invisible; si viene lleno, el registro se descarta en silencio.
 - **Cabeceras:** Content-Security-Policy, X-Frame-Options DENY, nosniff, Referrer-Policy no-referrer y HSTS (vía Caddy).
@@ -327,8 +331,8 @@ docker compose logs app | grep -i aviso                  # no debe decir que el 
 **Prueba funcional en el navegador:**
 1. Llena la ficha con datos de prueba, adjunta un PDF y envía → "¡Bienvenido al Club WOW!".
 2. Candado → contraseña → aparece el registro en el dashboard. Abre la ficha y la certificación.
-3. Descarga el CSV. Cierra sesión y verifica que el candado vuelve a pedir la contraseña.
-4. Borra el registro de prueba (ver 11, "Borrar un registro").
+3. En la ficha, pulsa **Descargar PDF** y abre el archivo. Descarga el CSV. Cierra sesión y verifica que el candado vuelve a pedir la contraseña.
+4. Borra el registro de prueba con el ícono de papelera de su fila (pide confirmación).
 
 ## 11. Operación diaria
 
@@ -363,7 +367,7 @@ docker compose restart app
 docker compose exec app cat /app/data/registros.jsonl
 ```
 
-**Borrar un registro** (por ejemplo, uno de prueba): edita el archivo y quita su línea.
+**Borrar un registro:** desde el panel (papelera en la fila o "Eliminar registro" en la ficha). Es definitivo: si quieres conservar una copia, haz antes el respaldo de arriba o descarga su PDF. Alternativa manual por consola, solo si el panel no está disponible:
 ```bash
 docker compose exec app sh -c "grep -v 'ID_DEL_REGISTRO' /app/data/registros.jsonl > /tmp/r && cat /tmp/r > /app/data/registros.jsonl"
 docker compose exec app rm /app/data/certificaciones/ID_DEL_REGISTRO.pdf

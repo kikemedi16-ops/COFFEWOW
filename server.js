@@ -31,6 +31,14 @@ const INDEX_FILE = path.join(ROOT, 'public', 'index.html');
 let INDEX = fs.readFileSync(INDEX_FILE);
 if (process.env.NODE_ENV !== 'production') fs.watchFile(INDEX_FILE, { interval: 1000 }, () => { try { INDEX = fs.readFileSync(INDEX_FILE); } catch {} });
 
+// pdf.js (Mozilla, Apache-2.0): solo lo carga el panel para convertir certificaciones PDF en imagen.
+// Lista cerrada de archivos, precargados en memoria.
+const VENDOR = {};
+for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
+  try { VENDOR['/vendor/pdfjs/' + f] = fs.readFileSync(path.join(ROOT, 'public', 'vendor', 'pdfjs', f)); }
+  catch { console.warn(`[aviso] Falta public/vendor/pdfjs/${f}: el PDF de la ficha no incluirá certificaciones PDF como imagen.`); }
+}
+
 fs.mkdirSync(CERT_DIR, { recursive: true });
 if (!/^pbkdf2_sha256:\d+:[0-9a-f]+:[0-9a-f]+$/.test(PW_HASH)) {
   console.warn('[aviso] ADMIN_PASSWORD_HASH no está definido o no es válido: el acceso de administración queda deshabilitado.');
@@ -195,12 +203,43 @@ function validar(b) {
   const c = b.cert && typeof b.cert === 'object' ? b.cert : {};
   const buf = Buffer.from(typeof c.data === 'string' ? c.data : '', 'base64');
   const file = detectFile(buf);
-  if (!buf.length || buf.length > MAX_CERT || !file) e.push('cert');
-  const certNombre = (typeof c.nombre === 'string' ? c.nombre : 'certificacion').replace(/[\\/\x00-\x1f]/g, '_').slice(0, 150);
+  const certNombre = (typeof c.nombre === 'string' ? c.nombre : '').replace(/[\\/\x00-\x1f]/g, '_').slice(0, 150);
+  // Solo PDF, PNG, JPG o JPEG: la extensión del nombre debe coincidir con el contenido real del archivo.
+  const EXT = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+  const ext = (certNombre.match(/\.([A-Za-z0-9]+)$/) || [])[1]?.toLowerCase();
+  if (!buf.length || buf.length > MAX_CERT || !file || !ext || EXT[ext] !== file.type) e.push('cert');
   return { d, e, buf, file, certNombre };
 }
 
 /* ---------- almacenamiento ---------- */
+// Cola de escritura: altas y eliminaciones se ejecutan una a la vez para no pisarse.
+let colaEscritura = Promise.resolve();
+function enCola(fn) {
+  const p = colaEscritura.then(fn, fn);
+  colaEscritura = p.catch(() => {});
+  return p;
+}
+
+// Elimina un registro de registros.jsonl (reescritura atómica: archivo temporal + rename)
+// y borra su certificación. Devuelve el registro eliminado o null si no existe.
+function eliminarRegistro(id) {
+  return enCola(async () => {
+    let txt; try { txt = await fsp.readFile(DB_FILE, 'utf8'); } catch (err) { if (err.code === 'ENOENT') return null; throw err; }
+    let borrado = null;
+    const quedan = txt.split('\n').filter(line => {
+      if (!line.trim()) return false;
+      try { const r = JSON.parse(line); if (r.id === id && !borrado) { borrado = r; return false; } } catch {}
+      return true;
+    });
+    if (!borrado) return null;
+    const tmp = DB_FILE + '.tmp';
+    await fsp.writeFile(tmp, quedan.length ? quedan.join('\n') + '\n' : '', { mode: 0o600 });
+    await fsp.rename(tmp, DB_FILE);
+    if (borrado.certArchivo) await fsp.unlink(path.join(CERT_DIR, path.basename(borrado.certArchivo))).catch(() => {});
+    return borrado;
+  });
+}
+
 async function leerRegistros() {
   let txt; try { txt = await fsp.readFile(DB_FILE, 'utf8'); } catch (err) { if (err.code === 'ENOENT') return []; throw err; }
   const out = [];
@@ -216,6 +255,9 @@ async function handle(req, res) {
 
   if ((m === 'GET' || m === 'HEAD') && (p === '/' || p === '/index.html')) {
     return send(res, 200, INDEX, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+  }
+  if ((m === 'GET' || m === 'HEAD') && VENDOR[p]) {
+    return send(res, 200, VENDOR[p], { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
   }
   if (p === '/favicon.ico') { res.writeHead(204, SECURITY_HEADERS); return res.end(); }
   if (p === '/robots.txt') return send(res, 200, 'User-agent: *\nDisallow: /api/\n');
@@ -239,7 +281,7 @@ async function handle(req, res) {
       ...d,
       certNombre, certArchivo, certTipo: file.type,
     };
-    await fsp.appendFile(DB_FILE, JSON.stringify(reg) + '\n', { mode: 0o600 });
+    await enCola(() => fsp.appendFile(DB_FILE, JSON.stringify(reg) + '\n', { mode: 0o600 }));
     console.log(`[registro] ${id} · ${d.tipoSocio} · ${d.unidades} unidad(es)`);
     return json(res, 201, { ok: true, id });
   }
@@ -262,6 +304,14 @@ async function handle(req, res) {
     if (!isAdmin(req)) return json(res, 401, { error: 'No autorizado.' });
 
     if (p === '/api/admin/registros' && m === 'GET') return json(res, 200, await leerRegistros());
+
+    const dm = p.match(/^\/api\/admin\/registros\/([0-9]+-[0-9a-f]+)$/);
+    if (dm && m === 'DELETE') {
+      const r = await eliminarRegistro(dm[1]);
+      if (!r) return json(res, 404, { error: 'El registro no existe o ya fue eliminado.' });
+      console.log(`[eliminado] ${r.id} · ${r.tipoSocio} · eliminado desde el panel (IP ${clientIp(req)})`);
+      return json(res, 200, { ok: true, id: r.id });
+    }
 
     const cm = p.match(/^\/api\/admin\/cert\/([0-9]+-[0-9a-f]+)$/);
     if (cm && (m === 'GET' || m === 'HEAD')) {

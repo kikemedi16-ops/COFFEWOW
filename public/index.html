@@ -181,8 +181,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold);bo
   <label class="drop" id="drop">
     <svg viewBox="0 0 56 56" fill="none"><rect x="10" y="6" width="36" height="44" rx="6" fill="#2e1e12" stroke="#d4af3766"/><rect x="16" y="14" width="18" height="4" rx="2" fill="#d4af37"/><rect x="16" y="22" width="24" height="3" rx="1.5" fill="#f7f2ea" opacity=".55"/><rect x="16" y="28" width="20" height="3" rx="1.5" fill="#f7f2ea" opacity=".35"/><circle cx="40" cy="42" r="11" fill="#d4af37"/><path d="M40 47v-9m-4 4 4-4 4 4" stroke="#0a0806" stroke-width="2.2" stroke-linecap="round"/></svg>
     <strong>Arrastra tu certificación aquí o haz clic para elegirla</strong>
-    <small>PDF, JPG o PNG · máximo 10 MB</small>
-    <input type="file" id="cert" accept=".pdf,image/png,image/jpeg" hidden>
+    <small>Solo PDF, PNG, JPG o JPEG · máximo 10 MB</small>
+    <input type="file" id="cert" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden>
   </label>
   <div class="file" id="fileBox"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg><div><b id="fName"></b><small class="hint" id="fSize"></small></div><button type="button" class="btn-x" id="fDel">Quitar</button></div>
   <i class="err" id="certErr"></i>
@@ -351,6 +351,20 @@ dialog.dl::backdrop{background:#0a0806b3}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .kpi small{color:var(--mute);font-size:12.5px;font-weight:600}.kpi b{display:block;font:700 26px Unbounded,sans-serif;color:var(--goldtxt);margin-top:4px}
 .kpi .split{font-size:12.5px;color:var(--mute);margin-top:4px}
+.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr) minmax(0,1.2fr)}
+.kpi-mem .kh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kpi-mem .kh span{font-size:11.5px;color:var(--mute)}
+.mems{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.mem{display:grid;grid-template-columns:10px minmax(0,7.5em) minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;border:0;background:transparent;padding:5px 6px;margin:0 -6px;border-radius:9px;font:600 13px Manrope,sans-serif;color:var(--ink);text-align:left;cursor:pointer;width:calc(100% + 12px)}
+.mem:hover{background:var(--foam)}.mem:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.mem.on{background:#f6ecd0;box-shadow:inset 0 0 0 1px var(--gold)}
+.mem.zero{color:var(--mute);font-weight:500}
+.mem i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.mem .bar{height:7px;border-radius:99px;background:var(--line);overflow:hidden}
+.mem .bar span{display:block;height:100%;width:var(--w);background:var(--c);border-radius:99px;transition:width .4s}
+.mem .ct{font:700 13px Unbounded,sans-serif;color:var(--goldtxt);white-space:nowrap}
+.mem .ct small{font:600 11px Manrope,sans-serif;color:var(--mute);margin-left:5px}
+.mem.zero .ct{color:var(--mute)}
 .dbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .dbar input{flex:1 1 260px}.dbar select{flex:0 1 220px}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -359,19 +373,41 @@ dialog.dl::backdrop{background:#0a0806b3}
 .dtable th{color:var(--goldtxt);font-weight:700;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em;background:#fdf9ef;white-space:nowrap}
 .dtable tbody tr{cursor:pointer}.dtable tbody tr:hover{background:#fcf5e3}
 .dtable td.n{text-align:right}
+.dtable .act{width:52px;text-align:center;vertical-align:middle}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.del-ico{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--mute);cursor:pointer;transition:.15s}
+.del-ico:hover,.del-ico:focus-visible{color:#a0461e;background:#fbeee6;border-color:#ecc8b4;outline:0}
+.dbtn.danger{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-color:#c9906f;color:#a0461e}
+.dbtn.danger:hover{background:#fbeee6}
+.dbtn.danger.solid-d{background:#a0461e;border-color:#a0461e;color:#fff;flex:1}
+.dbtn.danger.solid-d:hover{background:#86391a}
+.dbtn.danger:disabled{opacity:.6;cursor:progress}
+.det-foot{display:flex;justify-content:flex-end;padding:12px 24px 18px;border-top:1px solid var(--line)}
+.del-in{border-top-color:#a0461e}
+.del-who{display:grid;gap:2px;background:var(--foam);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.del-who b{font-size:15px}.del-who small{color:var(--mute);font-size:12.5px}
+.del-in strong{color:#a0461e}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--esp);color:#fff;border-bottom:2px solid var(--gold);padding:12px 20px;border-radius:12px;font:600 14px Manrope,sans-serif;opacity:0;pointer-events:none;transition:.25s;z-index:100}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .dash a,.dl a{color:var(--goldtxt);font-weight:700}
 .tag{display:inline-block;background:#fcf5e3;border:1px solid #e9cf7f;color:var(--goldtxt);border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .mute{color:var(--mute)}
 .dempty{padding:40px;text-align:center;color:var(--mute)}
 .dh{background:linear-gradient(145deg,var(--esp2),#000);padding:20px 24px;display:flex;justify-content:space-between;gap:12px;align-items:center}
 .dh h2{font-size:18px;color:#fff}
+.dh-act{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.dbtn.pdf{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold2),var(--gold) 50%,var(--gold3));color:#0a0806;border:0}
+.dbtn.pdf:disabled{opacity:.6;cursor:progress}
 .dd{padding:20px 24px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px;font-size:14px;margin:0;max-height:70vh;overflow:auto}
 .dd dt{color:var(--goldtxt);font-weight:700}.dd dd{margin:0;word-break:break-word}
 .dd h3{grid-column:1/-1;font-size:13px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
-@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi-mem{grid-column:1/-1;order:5}.kpis>.kpi:last-child{grid-column:1/-1}
  .dtable thead{display:none}.dtable,.dtable tbody,.dtable tr,.dtable td{display:block;width:100%}
  .dtable tr{border-bottom:1px solid var(--line);padding:8px 14px}.dtable td{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;border:0;padding:6px 0;text-align:left!important}
  .dtable td::before{content:attr(data-l);color:var(--goldtxt);font-weight:700;font-size:12px}
+ .dtable td.act{display:flex;justify-content:flex-end;width:100%;padding-top:0}.dtable td.act::before{content:none}
+ .dtable td.act .del-ico{width:auto;height:auto;padding:7px 12px;gap:6px;display:inline-flex;border-color:var(--line);font:600 13px Manrope,sans-serif}
+ .dtable td.act .del-ico::after{content:"Eliminar"}
  .dd{grid-template-columns:1fr}.dd dt{margin-top:6px}}
 </style>
 
@@ -392,7 +428,7 @@ dialog.dl::backdrop{background:#0a0806b3}
     <div class="kpis">
       <div class="kpi"><small>Registros</small><b id="kTotal">0</b><div class="split" id="kHoy"></div></div>
       <div class="kpi"><small>Unidades WOW</small><b id="kUnits">0</b><div class="split">en contratos de participación</div></div>
-      <div class="kpi"><small>Por membresía</small><b id="kMem" style="font-size:16px;margin-top:10px">—</b><div class="split" id="kMemSplit"></div></div>
+      <div class="kpi kpi-mem"><div class="kh"><small>Por membresía</small><span id="kMemNote">Toca un tipo para filtrar</span></div><ul class="mems" id="kMems"></ul></div>
       <div class="kpi"><small>Último registro</small><b id="kLast" style="font-size:16px;margin-top:10px">—</b></div>
     </div>
     <div class="dbar">
@@ -401,13 +437,20 @@ dialog.dl::backdrop{background:#0a0806b3}
       <button class="dbtn" id="dReload" type="button">Actualizar</button>
     </div>
     <div class="dcard"><div class="scroll"><table class="dtable">
-      <thead><tr><th>Fecha</th><th>Socio</th><th>Contacto</th><th>Banco y cuenta</th><th>Membresía</th><th>Unidades</th><th>Certificación</th><th>Observaciones</th></tr></thead>
+      <thead><tr><th>Fecha</th><th>Socio</th><th>Contacto</th><th>Banco y cuenta</th><th>Membresía</th><th>Unidades</th><th>Certificación</th><th>Observaciones</th><th class="act"><span class="sr">Acciones</span></th></tr></thead>
       <tbody id="rows"></tbody></table></div>
       <div class="dempty" id="dEmpty">Aún no hay registros.</div></div>
   </div>
 </section>
 
-<dialog class="dl" id="detDlg"><div class="dh"><h2 id="detName"></h2><button class="dbtn dark" id="detX" type="button">Cerrar</button></div><dl class="dd" id="detBody"></dl></dialog>
+<dialog class="dl" id="detDlg"><div class="dh"><h2 id="detName"></h2><div class="dh-act"><button class="dbtn pdf" id="detPdf" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg><span>Descargar PDF</span></button><button class="dbtn dark" id="detX" type="button">Cerrar</button></div></div><dl class="dd" id="detBody"></dl><div class="det-foot"><button class="dbtn danger" id="detDel" type="button"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg><span>Eliminar registro</span></button></div></dialog>
+<dialog class="dl dl-login" id="delDlg"><div class="dl-in del-in">
+  <h2>¿Eliminar este registro?</h2>
+  <div class="del-who"><b id="delName"></b><small id="delMeta"></small></div>
+  <p>Se borrarán sus datos y la certificación bancaria adjunta. <strong>Esta acción no se puede deshacer.</strong> Si necesitas conservarlo, descarga antes su PDF o el CSV.</p>
+  <p class="err" id="delErr" role="alert"></p>
+  <div class="dl-row"><button class="dbtn" id="delNo" type="button">Cancelar</button><button class="dbtn danger solid-d" id="delOk" type="button">Sí, eliminar</button></div>
+</div></dialog>
 
 <footer>Coffee WOW · Kairos Tech Group S.A.S. · Impulsa Technology S.A.S. · JM Capital Strategy S.A.S.<br>Tus datos se tratan de forma confidencial.</footer>
 
@@ -438,9 +481,17 @@ drawCups();
 let file=null;
 const cert=$('#cert'),drop=$('#drop');
 const kb=b=>b>1048576?(b/1048576).toFixed(1)+' MB':Math.round(b/1024)+' KB';
-const pick=fl=>{$('#certErr').textContent='';if(!fl)return;
-  if(!/pdf|png|jpe?g/i.test(fl.type)){$('#certErr').textContent='Sube un archivo PDF, JPG o PNG.';return}
-  if(fl.size>10*1048576){$('#certErr').textContent='El archivo supera 10 MB.';return}
+const CERT_OK={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg'};
+const sniff=async fl=>{const b=new Uint8Array(await fl.slice(0,8).arrayBuffer());
+  if(b[0]===0x25&&b[1]===0x50&&b[2]===0x44&&b[3]===0x46)return 'application/pdf';
+  if(b[0]===0x89&&b[1]===0x50&&b[2]===0x4E&&b[3]===0x47)return 'image/png';
+  if(b[0]===0xFF&&b[1]===0xD8&&b[2]===0xFF)return 'image/jpeg';return ''};
+const pick=async fl=>{$('#certErr').textContent='';if(!fl)return;
+  const bad=m=>{$('#certErr').textContent=m;cert.value=''};
+  const ext=(fl.name.split('.').pop()||'').toLowerCase(),want=CERT_OK[ext];
+  if(!want||(fl.type&&fl.type!==want))return bad('Solo se aceptan archivos PDF, PNG, JPG o JPEG.');
+  if(fl.size>10*1048576)return bad('El archivo supera 10 MB.');
+  if(await sniff(fl)!==want)return bad('El archivo no es un PDF, PNG, JPG o JPEG válido.');
   file=fl;$('#fName').textContent=fl.name;$('#fSize').textContent=kb(fl.size);$('#fileBox').classList.add('on');drop.style.display='none';progress()};
 cert.onchange=()=>pick(cert.files[0]);
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
@@ -514,6 +565,7 @@ const api={
  async login(pw){const r=await fetch('api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});return r.ok},
  async list(){const r=await fetch('api/admin/registros',{cache:'no-store'});if(r.status===401)return null;if(!r.ok)throw new Error('HTTP '+r.status);return r.json()},
  async logout(){await fetch('api/admin/logout',{method:'POST'})},
+ async remove(id){const r=await fetch('api/admin/registros/'+encodeURIComponent(id),{method:'DELETE'});return r.status},
  certUrl(r){return r.certArchivo?'api/admin/cert/'+encodeURIComponent(r.id):''}
 };
 
@@ -541,12 +593,14 @@ function render(){
  $('#kHoy').textContent=all.filter(r=>new Date(r.ts).toDateString()===today).length+' hoy';
  $('#kUnits').textContent=all.reduce((s,r)=>s+(+r.unidades||0),0);
  const by={};all.forEach(r=>by[r.tipoSocio]=(by[r.tipoSocio]||0)+1);
- const top=Object.entries(by).sort((a,b)=>b[1]-a[1]);
- $('#kMem').textContent=top[0]?.[0]||'—';
- $('#kMemSplit').textContent=top.map(([k,v])=>k+': '+v).join(' · ')||'—';
+ const MEMS=[['Miembro WOW','#cdb98f'],['Pionero','#d4af37'],['Fundador VIP','#9c7a1c'],['Aliado WOW','#5b3e25']];
+ const maxM=Math.max(1,...MEMS.map(([k])=>by[k]||0));
+ $('#kMems').innerHTML=MEMS.map(([k,c])=>{const n=by[k]||0,pct=all.length?Math.round(n*100/all.length):0;
+  return `<li><button type="button" class="mem${n?'':' zero'}${fm===k?' on':''}" data-mem="${esc(k)}" style="--c:${c};--w:${n?Math.max(4,n*100/maxM):0}%" aria-pressed="${fm===k}" title="${fm===k?'Quitar filtro':'Ver solo '+esc(k)}"><i></i><span>${esc(k)}</span><span class="bar"><span></span></span><span class="ct">${n}<small>${pct}%</small></span></button></li>`}).join('');
+ $('#kMemNote').textContent=fm?'Filtrando: '+fm:'Toca un tipo para filtrar';
  $('#kLast').textContent=all[0]?.creado||'—';
  $('#dEmpty').hidden=list.length>0;$('#dEmpty').textContent=all.length?'Ningún registro coincide con el filtro.':'Aún no hay registros.';
- const L=['Fecha','Socio','Contacto','Banco y cuenta','Membresía','Unidades','Certificación','Observaciones'];
+ const L=['Fecha','Socio','Contacto','Banco y cuenta','Membresía','Unidades','Certificación','Observaciones',''];
  $('#rows').innerHTML=list.map(r=>{const i=all.indexOf(r),hasCert=r.certArchivo||r.certData;const c=[
   esc(r.creado),
   `<b>${esc(r.nombre)}</b><br><span class="mute">${esc(r.tipoDoc)} ${esc(r.numDoc)}</span>`,
@@ -555,11 +609,28 @@ function render(){
   `<span class="tag">${esc(r.tipoSocio)}</span>`,
   esc(r.unidades),
   hasCert?`<a href="#" data-cert="${i}">${esc(r.certNombre||'Ver')}</a>`:`<span class="mute">${esc(r.certNombre||'—')}</span>`,
-  esc((r.obs||'—').slice(0,120))+((r.obs||'').length>120?'…':'')];
-  return `<tr data-i="${i}">${c.map((x,k)=>`<td data-l="${L[k]}"${k===5?' class="n"':''}><div>${x}</div></td>`).join('')}</tr>`}).join('')}
+  esc((r.obs||'—').slice(0,120))+((r.obs||'').length>120?'…':''),
+  `<button type="button" class="del-ico" data-del="${i}" title="Eliminar registro" aria-label="Eliminar registro de ${esc(r.nombre)}">${TRASH}</button>`];
+  return `<tr data-i="${i}">${c.map((x,k)=>`<td data-l="${L[k]}"${k===5?' class="n"':k===8?' class="act"':''}><div>${x}</div></td>`).join('')}</tr>`}).join('')}
+
+/* ---------- eliminar registro ---------- */
+const TRASH='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>';
+let delRec=null;
+function askDelete(r){delRec=r;$('#delName').textContent=r.nombre||'—';
+ $('#delMeta').textContent=[r.tipoDoc&&r.numDoc?r.tipoDoc+' '+r.numDoc:'',r.tipoSocio,r.creado].filter(Boolean).join(' · ');
+ $('#delErr').textContent='';$('#delOk').disabled=false;$('#delOk').textContent='Sí, eliminar';$('#delDlg').showModal();$('#delNo').focus()}
+$('#delNo').onclick=()=>$('#delDlg').close();
+$('#delOk').onclick=async()=>{if(!delRec)return;const b=$('#delOk');b.disabled=true;b.textContent='Eliminando…';
+ let st=0;try{st=await api.remove(delRec.id)}catch(_){}
+ if(st===200||st===404){all=all.filter(x=>x.id!==delRec.id);delRec=null;$('#delDlg').close();if($('#detDlg').open)$('#detDlg').close();render();toast('Registro eliminado.');return}
+ if(st===401){$('#delDlg').close();$('#detDlg').open&&$('#detDlg').close();showDash(false);openAdmin();return}
+ $('#delErr').textContent='No se pudo eliminar. Intenta de nuevo.';b.disabled=false;b.textContent='Sí, eliminar'};
+function toast(msg){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+ t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2600)}
 
 const openCert=r=>{const u=api.certUrl(r);if(u)window.open(u,'_blank','noopener')};
-$('#rows').addEventListener('click',e=>{const a=e.target.closest('[data-cert]');if(a){e.preventDefault();openCert(all[+a.dataset.cert]);return}
+$('#rows').addEventListener('click',e=>{const dl=e.target.closest('[data-del]');if(dl){e.stopPropagation();askDelete(all[+dl.dataset.del]);return}
+ const a=e.target.closest('[data-cert]');if(a){e.preventDefault();openCert(all[+a.dataset.cert]);return}
  const tr=e.target.closest('tr[data-i]');if(!tr)return;const r=all[+tr.dataset.i];
  const F=(k,v)=>`<dt>${k}</dt><dd>${esc(v||'—')}</dd>`;
  $('#detName').textContent=r.nombre;
@@ -569,9 +640,104 @@ $('#rows').addEventListener('click',e=>{const a=e.target.closest('[data-cert]');
   +`<dt>Certificación</dt><dd>${(r.certArchivo||r.certData)?`<a href="#" id="detCert">${esc(r.certNombre)}</a>`:esc(r.certNombre||'—')}</dd>`
   +'<h3>Observaciones</h3>'+`<dd style="grid-column:1/-1;white-space:pre-wrap">${esc(r.obs||'—')}</dd>`;
  const dc=$('#detCert');if(dc)dc.onclick=ev=>{ev.preventDefault();openCert(r)};
- $('#detDlg').showModal()});
+ detRec=r;$('#detDlg').showModal()});
 $('#detX').onclick=()=>$('#detDlg').close();
+$('#detDel').onclick=()=>{if(detRec)askDelete(detRec)};
+let detRec=null;
+$('#detPdf').onclick=async()=>{if(!detRec)return;const b=$('#detPdf'),s=b.querySelector('span');b.disabled=true;s.textContent='Generando…';
+ try{const blob=await fichaPDF(detRec);const slug=String(detRec.nombre||'socio').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`Ficha-CoffeeWOW-${slug}${detRec.numDoc?'-'+String(detRec.numDoc).replace(/\W/g,''):''}.pdf`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+ catch(err){alert('No se pudo generar el PDF. Intenta de nuevo.')}
+ finally{b.disabled=false;s.textContent='Descargar PDF'}};
+
+/* ---------- Ficha en PDF (generador propio, sin librerías) ---------- */
+const HV=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+const HB=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+const WIN={8364:128,8230:133,8216:145,8217:146,8220:147,8221:148,8226:149,8211:150,8212:151};
+const pEnc=s=>{let o='';for(const ch of String(s)){const c=ch.codePointAt(0);o+=String.fromCharCode(c>=32&&c<256?c:(WIN[c]||(c<32?32:63)))}return o};
+const pW=(s,sz,b)=>{const t=b?HB:HV;let w=0;for(const ch of String(s)){const c=ch.normalize('NFD').charCodeAt(0);w+=c>=32&&c<=126?t[c-32]:556}return w*sz/1000};
+const pWrap=(s,sz,b,max)=>{const out=[];for(const para of String(s).split(/\r?\n/)){let line='';
+ for(let word of para.split(/\s+/)){while(pW(word,sz,b)>max&&word.length>1){let k=word.length;while(k>1&&pW(word.slice(0,k),sz,b)>max)k--;if(line){out.push(line);line=''}out.push(word.slice(0,k));word=word.slice(k)}
+  const t=line?line+' '+word:word;if(pW(t,sz,b)<=max)line=t;else{out.push(line);line=word}}
+ out.push(line)}return out};
+
+async function fichaPDF(r){
+ const PW=595,PH=842,M=44,VX=200,VW=PW-M-VX,BOT=PH-60;
+ const ESP='#1a110b',GOLD='#d4af37',GOLDT='#8f6d12',INK='#17100a',MUTE='#7a6648',LINE='#ebe1cd';
+ const rgb=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+ const f=n=>(+n).toFixed(2);
+ const pages=[];let ops=null,y=0;const imgs=[];
+ const T=(x,yy,s,sz,b,c)=>{ops+=`BT /${b?'F2':'F1'} ${sz} Tf ${rgb(c)} rg ${f(x)} ${f(PH-yy)} Td (${pEnc(s).replace(/[\\()]/g,'\\$&')}) Tj ET\n`};
+ const R=(x,yy,w,h,c)=>{ops+=`${rgb(c)} rg ${f(x)} ${f(PH-yy-h)} ${f(w)} ${f(h)} re f\n`};
+ const HL=(yy,c,w=.7)=>{ops+=`${rgb(c)} RG ${w} w ${M} ${f(PH-yy)} m ${PW-M} ${f(PH-yy)} l S\n`};
+ const newPage=first=>{if(ops!==null)pages.push(ops);ops='';
+  if(first){R(0,0,PW,112,ESP);R(0,112,PW,3,GOLD);
+   T(M,38,'COFFEE WOW  ·  CLUB WOW',8.5,1,GOLD);T(M,74,(r.nombre||'—').slice(0,48),21,1,'#ffffff');
+   T(M,96,'Ficha de vinculación de socio  ·  Registrado: '+(r.creado||'—'),9,0,'#d9c7a6');y=150}
+  else{R(0,0,PW,40,ESP);R(0,40,PW,2,GOLD);T(M,25,'COFFEE WOW  ·  '+(r.nombre||'').slice(0,60),8.5,1,GOLD);y=78}};
+ const need=h=>{if(y+h>BOT)newPage(false)};
+ const sec=t=>{need(52);y+=4;HL(y,LINE);y+=22;T(M,y,t.toUpperCase(),10.5,1,INK);y+=20};
+ const row=(k,v)=>{const ls=pWrap(v==null||v===''?'—':v,10.5,0,VW);need(Math.min(ls.length,3)*15);
+  T(M,y,k,10,1,GOLDT);ls.forEach(l=>{need(15);T(VX,y,l,10.5,0,INK);y+=15});y+=4};
+ const full=v=>{pWrap(v||'—',10.5,0,PW-2*M).forEach(l=>{need(15);T(M,y,l,10.5,0,INK);y+=15})};
+
+ const toJpg=cv=>({bin:atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),w:cv.width,h:cv.height});
+ const isPdf=/pdf/i.test(r.certTipo||r.certNombre||'');let certPages=0;
+ if(r.certArchivo){try{const res=await fetch(api.certUrl(r),{cache:'no-store'});const bl=await res.blob();
+  if(res.ok&&/^image\//.test(bl.type)){const bm=await createImageBitmap(bl);const sc=Math.min(1,1700/Math.max(bm.width,bm.height));
+   const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*sc));cv.height=Math.max(1,Math.round(bm.height*sc));
+   const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bm,0,0,cv.width,cv.height);
+   imgs.push(toJpg(cv))}
+  else if(res.ok&&isPdf){
+   // pdf.js convierte hasta 3 páginas en imagen. intent:'print' no depende de requestAnimationFrame
+   // (que se detiene si la pestaña está en segundo plano). Límite de 25 s: si falla, el PDF sale sin anexo.
+   const lib=await import('/vendor/pdfjs/pdf.min.mjs');
+   lib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs';
+   const task=lib.getDocument({data:new Uint8Array(await bl.arrayBuffer()),isEvalSupported:false});let tm;
+   const work=(async()=>{const doc=await task.promise;certPages=doc.numPages;
+    for(let n=1;n<=Math.min(doc.numPages,3);n++){const pg=await doc.getPage(n);const v0=pg.getViewport({scale:1});
+     const vp=pg.getViewport({scale:Math.min(2.5,1700/Math.max(v0.width,v0.height))});
+     const cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+     const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);
+     await pg.render({canvasContext:cx,canvas:cv,viewport:vp,intent:'print'}).promise;imgs.push(toJpg(cv))}})();
+   try{await Promise.race([work,new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('tiempo agotado')),25000)})])}
+   catch(e){imgs.length=0;throw e}finally{clearTimeout(tm);task.destroy()}}}catch(e){console.warn('Anexo de certificación no disponible:',e)}}
+ const certTxt=r.certNombre?(r.certNombre+(imgs.length?'  (anexo al final'+(certPages>imgs.length?`, primeras ${imgs.length} de ${certPages} páginas`:'')+')':isPdf?'  (PDF, disponible en el panel)':'')):'—';
+
+ newPage(true);
+ sec('Datos personales');row('Documento',[r.tipoDoc,r.numDoc].filter(Boolean).join(' '));row('Nacimiento',r.nacimiento);row('Celular',r.celular);row('Correo',r.correo);row('Ciudad',r.ciudad);row('Dirección',r.direccion);
+ sec('Cuenta');row('Titular',r.titular);row('Doc. titular',r.docTitular);row('Banco',r.banco);row('Tipo',r.tipoCuenta);row('Número',r.cuenta);
+ sec('Vinculación');row('Membresía',r.tipoSocio);row('Unidades WOW',r.unidades);row('Fecha vinculación',r.fechaVinc);row('Asesor',r.asesor);row('Registrado',r.creado);row('Certificación',certTxt);
+ sec('Observaciones');full(r.obs);
+ imgs.forEach((img,k)=>{newPage(false);T(M,y,'ANEXO  ·  CERTIFICACIÓN BANCARIA',10.5,1,INK);y+=8;
+  T(M,y+12,(r.certNombre||'')+(imgs.length>1||certPages>1?`  ·  página ${k+1} de ${certPages||imgs.length}`:''),9,0,MUTE);y+=26;
+  const bw=PW-2*M,bh=BOT-y-6,s=Math.min(bw/img.w,bh/img.h),dw=img.w*s,dh=img.h*s;
+  ops+=`0.85 0.80 0.70 RG 0.6 w ${f(M+(bw-dw)/2)} ${f(PH-y-dh)} ${f(dw)} ${f(dh)} re S\n`;
+  ops+=`q ${f(dw)} 0 0 ${f(dh)} ${f(M+(bw-dw)/2)} ${f(PH-y-dh)} cm /Im${k+1} Do Q\n`});
+ pages.push(ops);
+
+ const gen=new Date().toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'});
+ const body=pages.map((p,i)=>{ops='';HL(PH-44,LINE,.5);T(M,PH-28,'Documento confidencial · uso exclusivo del staff Coffee WOW · generado '+gen,7.5,0,MUTE);
+  const pg=`Página ${i+1} de ${pages.length}`;T(PW-M-pW(pg,7.5,0),PH-28,pg,7.5,0,MUTE);return p+ops});
+
+ const objs=['<< /Type /Catalog /Pages 2 0 R >>',null,
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
+ imgs.forEach(img=>objs.push(`<< /Type /XObject /Subtype /Image /Width ${img.w} /Height ${img.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bin.length} >>\nstream\n${img.bin}\nendstream`));
+ const res=`<< /Font << /F1 3 0 R /F2 4 0 R >>${imgs.length?' /XObject << '+imgs.map((_,k)=>`/Im${k+1} ${k+5} 0 R`).join(' ')+' >>':''} >>`,kids=[];
+ body.forEach(c=>{objs.push(`<< /Length ${c.length} >>\nstream\n${c}endstream`);const ci=objs.length;
+  objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources ${res} /Contents ${ci} 0 R >>`);kids.push(objs.length+' 0 R')});
+ objs[1]=`<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`;
+ objs.push(`<< /Title (${pEnc('Ficha Coffee WOW - '+(r.nombre||'')).replace(/[\\()]/g,'\\$&')}) /Producer (Coffee WOW) >>`);
+ let out='%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';const off=[];
+ objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+ const xr=out.length;
+ out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')
+  +`trailer\n<< /Size ${objs.length+1} /Root 1 0 R /Info ${objs.length} 0 R >>\nstartxref\n${xr}\n%%EOF\n`;
+ const u8=new Uint8Array(out.length);for(let i=0;i<out.length;i++)u8[i]=out.charCodeAt(i)&255;
+ return new Blob([u8],{type:'application/pdf'})}
 $('#q').oninput=render;$('#fm').onchange=render;
+$('#kMems').addEventListener('click',e=>{const b=e.target.closest('[data-mem]');if(!b)return;const k=b.dataset.mem;$('#fm').value=$('#fm').value===k?'':k;render()});
 
 $('#dCsv').onclick=()=>{const cols=[['creado','Fecha registro'],['nombre','Nombre'],['tipoDoc','Tipo doc'],['numDoc','Documento'],['nacimiento','Nacimiento'],['celular','Celular'],['correo','Correo'],['ciudad','Ciudad'],['direccion','Dirección'],['titular','Titular'],['docTitular','Doc titular'],['banco','Banco'],['tipoCuenta','Tipo cuenta'],['cuenta','Cuenta'],['tipoSocio','Membresía'],['unidades','Unidades'],['fechaVinc','Fecha vinculación'],['asesor','Asesor'],['obs','Observaciones'],['certNombre','Certificación']];
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
