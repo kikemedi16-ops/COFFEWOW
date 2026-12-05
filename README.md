@@ -69,7 +69,7 @@ Ficha en 6 pasos, con barra de progreso:
   - indicadores: total de registros, registros de hoy, unidades WOW, desglose de los 4 tipos de membresía (conteo, % y barra; tocar un tipo filtra la tabla) y último registro;
   - búsqueda (nombre, documento, correo, celular, asesor) y filtro por membresía;
   - tabla: Fecha · Socio · Contacto · Banco y cuenta · Membresía · Unidades · Certificación · Observaciones;
-  - ficha completa de cada socio (clic en la fila), apertura de su certificación y botón **Descargar PDF**: genera en el navegador la ficha con el mismo formato y agrega la certificación como foto en un anexo (PNG/JPG directo; si es PDF, sus primeras 3 páginas se convierten en imagen con pdf.js);
+  - ficha completa de cada socio (clic en la fila), apertura de su certificación y botón **Descargar PDF**: genera en el navegador la ficha con el mismo formato y agrega la certificación como foto en un anexo (PNG/JPG directo; si es PDF, sus primeras 3 páginas se convierten en imagen con pdf.js). Si el PDF está protegido con contraseña, se desbloquea automáticamente probando el número de documento del socio (tal cual, solo dígitos y sin dígito de verificación) y el documento del titular; si ninguno funciona, la ficha sale sin anexo y lo indica;
   - **Eliminar registro**: ícono de papelera en cada fila y botón en la ficha. Pide confirmación y borra de forma definitiva los datos y la certificación (el servidor deja constancia en el log: `[eliminado] id`);
   - **Descargar CSV** (separado por `;`, con BOM, abre directo en Excel);
   - "Ver formulario" y "Cerrar sesión".

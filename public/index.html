@@ -682,7 +682,7 @@ async function fichaPDF(r){
  const full=v=>{pWrap(v||'—',10.5,0,PW-2*M).forEach(l=>{need(15);T(M,y,l,10.5,0,INK);y+=15})};
 
  const toJpg=cv=>({bin:atob(cv.toDataURL('image/jpeg',.88).split(',')[1]),w:cv.width,h:cv.height});
- const isPdf=/pdf/i.test(r.certTipo||r.certNombre||'');let certPages=0;
+ const isPdf=/pdf/i.test(r.certTipo||r.certNombre||'');let certPages=0;const pdfLock={protegido:false,fallo:false,con:''};
  if(r.certArchivo){try{const res=await fetch(api.certUrl(r),{cache:'no-store'});const bl=await res.blob();
   if(res.ok&&/^image\//.test(bl.type)){const bm=await createImageBitmap(bl);const sc=Math.min(1,1700/Math.max(bm.width,bm.height));
    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(bm.width*sc));cv.height=Math.max(1,Math.round(bm.height*sc));
@@ -694,6 +694,16 @@ async function fichaPDF(r){
    const lib=await import('/vendor/pdfjs/pdf.min.mjs');
    lib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs';
    const task=lib.getDocument({data:new Uint8Array(await bl.arrayBuffer()),isEvalSupported:false});let tm;
+   // PDF protegido: los bancos suelen usar el número de documento como clave. Se prueban, en orden,
+   // el documento tal cual, solo dígitos, sin dígito de verificación (NIT) y el documento del titular.
+   const dig=s=>String(s||'').replace(/\D/g,''),cands=[];
+   [[r.numDoc,'el número de documento'],[dig(r.numDoc),'el número de documento'],[String(r.numDoc||'').split('-')[0],'el número de documento sin dígito de verificación'],
+    [r.docTitular,'el documento del titular'],[dig(r.docTitular),'el documento del titular']]
+    .forEach(([v,l])=>{v=String(v||'').trim();if(v&&!cands.some(c=>c[0]===v))cands.push([v,l])});
+   let ci=0;
+   task.onPassword=(update)=>{pdfLock.protegido=true;
+    if(ci<cands.length){pdfLock.con=cands[ci][1];update(cands[ci++][0])}
+    else{pdfLock.fallo=true;pdfLock.con='';task.destroy()}};
    const work=(async()=>{const doc=await task.promise;certPages=doc.numPages;
     for(let n=1;n<=Math.min(doc.numPages,3);n++){const pg=await doc.getPage(n);const v0=pg.getViewport({scale:1});
      const vp=pg.getViewport({scale:Math.min(2.5,1700/Math.max(v0.width,v0.height))});
@@ -702,7 +712,10 @@ async function fichaPDF(r){
      await pg.render({canvasContext:cx,canvas:cv,viewport:vp,intent:'print'}).promise;imgs.push(toJpg(cv))}})();
    try{await Promise.race([work,new Promise((_,j)=>{tm=setTimeout(()=>j(new Error('tiempo agotado')),25000)})])}
    catch(e){imgs.length=0;throw e}finally{clearTimeout(tm);task.destroy()}}}catch(e){console.warn('Anexo de certificación no disponible:',e)}}
- const certTxt=r.certNombre?(r.certNombre+(imgs.length?'  (anexo al final'+(certPages>imgs.length?`, primeras ${imgs.length} de ${certPages} páginas`:'')+')':isPdf?'  (PDF, disponible en el panel)':'')):'—';
+ const lockTxt=pdfLock.protegido&&imgs.length?`PDF protegido, abierto con ${pdfLock.con}; `:'';
+ const certTxt=r.certNombre?(r.certNombre+(imgs.length?`  (${lockTxt}anexo al final`+(certPages>imgs.length?`, primeras ${imgs.length} de ${certPages} páginas`:'')+')'
+  :pdfLock.fallo?'  (PDF protegido con contraseña: no se abrió con el número de documento; revísalo en el panel)'
+  :isPdf?'  (PDF, disponible en el panel)':'')):'—';
 
  newPage(true);
  sec('Datos personales');row('Documento',[r.tipoDoc,r.numDoc].filter(Boolean).join(' '));row('Nacimiento',r.nacimiento);row('Celular',r.celular);row('Correo',r.correo);row('Ciudad',r.ciudad);row('Dirección',r.direccion);
